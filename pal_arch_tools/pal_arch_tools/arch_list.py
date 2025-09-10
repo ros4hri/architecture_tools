@@ -55,7 +55,7 @@ def get_manifests(pkg_name):
 
     package_xml = path / 'package.xml'
     if not package_xml.exists():
-        return None, None
+        return [(None, None)]
 
     tree = ET.parse(package_xml)
     root = tree.getroot()
@@ -110,6 +110,8 @@ def get_components(type: ComponentType | None = None):
 
                 manifest["from_package"] = pkg
                 manifest["component_type"] = c_type
+                if "primary_domain" not in manifest:
+                    manifest["primary_domain"] = "other"
                 components.append(Component(**manifest))
 
     return components
