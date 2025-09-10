@@ -2,6 +2,11 @@
 Changelog for package pal_arch_tools
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
+* Contributors: Séverin Lemaignan
+
 1.2.0 (2025-06-25)
 ------------------
 * QoL change to the component objects returned by pal_arch_tools.get\_*

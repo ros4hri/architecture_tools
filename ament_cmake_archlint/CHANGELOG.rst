@@ -2,6 +2,9 @@
 Changelog for package ament_cmake_archlint
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.2.0 (2025-06-25)
 ------------------
 
