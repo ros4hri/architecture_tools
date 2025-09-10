@@ -2,6 +2,11 @@
 Changelog for package ament_archlint
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
+* Contributors: Séverin Lemaignan
+
 1.2.0 (2025-06-25)
 ------------------
 * fix reporting of malformed JSON/YAML
