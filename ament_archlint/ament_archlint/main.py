@@ -22,7 +22,6 @@ import sys
 import time
 from xml.sax.saxutils import escape
 from xml.sax.saxutils import quoteattr
-import json
 
 import ament_index_python.packages
 
@@ -51,16 +50,14 @@ def main(argv=sys.argv[1:]):
     # get path to skill manifest schema
     pkg_path = ament_index_python.packages.get_package_share_directory(
         "architecture_schemas")
-    schema_path = Path(pkg_path) / "skill.schema.json"
-    with open(schema_path) as f:
-        schema = json.load(f)
+    schemas_path = Path(pkg_path)
 
     error_count = 0
     # find all package.xml files under the given path using os.walk
     for root, _, files in os.walk(args.path):
         if 'package.xml' in files:
             report = validate_manifest(
-                Path(root) / "package.xml", schema)
+                Path(root) / "package.xml", schemas_path)
             error_count += sum(len(r[1]) for r in report)
 
     # print summary

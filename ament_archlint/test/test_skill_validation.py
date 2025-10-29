@@ -16,7 +16,6 @@
 
 from pathlib import Path
 import tempfile
-import json
 
 from ament_archlint.validate import validate_manifest
 
@@ -24,29 +23,27 @@ import ament_index_python.packages
 # get path to skill manifest schema
 pkg_path = ament_index_python.packages.get_package_share_directory(
     "architecture_schemas")
-schema_path = Path(pkg_path) / "skill.schema.json"
-with open(schema_path) as f:
-    schema = json.load(f)
+schemas_path = Path(pkg_path)
 
 
 def test_invalid_file():
 
-    report = validate_manifest(Path("invalid_file.xml"), schema)
+    report = validate_manifest(Path("invalid_file.xml"), schemas_path)
     assert report == [
         ('invalid_file.xml', [{'category': 'unknown', 'message': 'File not found'}])]
 
-    report = validate_manifest(Path("invalid_file.json"), schema)
+    report = validate_manifest(Path("invalid_file.json"), schemas_path)
     assert report == [
         ('invalid_file.json', [{'category': 'unknown', 'message': 'File not found'}])]
 
-    report = validate_manifest(Path("invalid_file.txt"), schema)
+    report = validate_manifest(Path("invalid_file.txt"), schemas_path)
     assert report == [('invalid_file.txt', [
                        {'category': 'unknown', 'message': 'File not found'}])]
 
     with tempfile.NamedTemporaryFile(mode='w', suffix=".txt", delete=False) as f:
         f.write('hello world')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert report == [(f.name, [
             {'category': 'unknown', 'message': 'Unsupported file type'}])]
 
@@ -54,18 +51,11 @@ def test_invalid_file():
     with tempfile.NamedTemporaryFile(mode='w', suffix=".xml", delete=False) as f:
         f.write('<invalid_xml>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert report == [
             (f.name, [{'category': 'unknown',
                        'message': 'Error parsing XML file: '
                                   'no element found: line 1, column 13'}])]
-
-    # write a well-formed XML file with no <skill> tags and test it
-    with tempfile.NamedTemporaryFile(mode='w', suffix=".xml", delete=False) as f:
-        f.write('<package format="2">\n</package>')
-        f.close()
-        report = validate_manifest(Path(f.name), schema)
-        assert report == [(f.name, [])]
 
     # write a well-formed XML file with a <skill> tag, but invalid JSON content
     with tempfile.NamedTemporaryFile(mode='w', suffix=".xml", delete=False) as f:
@@ -75,7 +65,7 @@ def test_invalid_file():
             '<skill>invalid json</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert report == [(f.name, [
                            {'skill': 'unknown',
                             'message': 'Expecting value: line 1 column 1 (char 0)'}])]
@@ -91,7 +81,7 @@ def test_invalid_manifest():
             '<skill content-type="klingon">{"ide: "skill1"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
     # invalid JSON
@@ -102,7 +92,7 @@ def test_invalid_manifest():
             '<skill>{"ide: "skill1"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
     # invalid JSON 2
@@ -113,7 +103,7 @@ def test_invalid_manifest():
             '<skill content-type="json">{"ide: "skill1"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
     # invalid YAML
@@ -126,7 +116,7 @@ def test_invalid_manifest():
             '</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
     # missing id
@@ -137,7 +127,7 @@ def test_invalid_manifest():
             '<skill>{"ide": "skill1"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
     # missing description
@@ -150,7 +140,7 @@ def test_invalid_manifest():
             '"interface": "action"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
     # invalid interface
@@ -164,11 +154,18 @@ def test_invalid_manifest():
             '"interface": "telepathy"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert len(report[0][1]) != 0
 
 
 def test_valid_file():
+
+    # write a well-formed XML file with no <skill> tags and test it
+    with tempfile.NamedTemporaryFile(mode='w', suffix=".xml", delete=False) as f:
+        f.write('<package format="2">\n</package>')
+        f.close()
+        report = validate_manifest(Path(f.name), schemas_path)
+        assert report == [(f.name, [])]
 
     # write a well-formed XML file with a <skill> tag and valid JSON content
     with tempfile.NamedTemporaryFile(mode='w', suffix=".xml", delete=False) as f:
@@ -181,7 +178,7 @@ def test_valid_file():
             '"interface": "action"}</skill>\n  '
             '</export>\n</package>')
         f.close()
-        report = validate_manifest(Path(f.name), schema)
+        report = validate_manifest(Path(f.name), schemas_path)
         assert report == [(f.name, [])]
 
 
