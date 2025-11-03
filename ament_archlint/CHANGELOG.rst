@@ -7,8 +7,8 @@ Changelog for package ament_archlint
 * ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
 * Contributors: Séverin Lemaignan
 
-Forthcoming
------------
+1.4.0 (2025-11-03)
+------------------
 * add tests for the percept validation
 * extend ament_archlint to validate any type of architecture element
   If package.xml exports an element '<element>' and
