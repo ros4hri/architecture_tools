@@ -7,8 +7,8 @@ Changelog for package ament_archlint
 * ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
 * Contributors: Séverin Lemaignan
 
-Forthcoming
------------
+1.5.1 (2025-11-04)
+------------------
 * [ament_archlint] default_interface_path is now required; add it to test
 * Contributors: Séverin Lemaignan
 
