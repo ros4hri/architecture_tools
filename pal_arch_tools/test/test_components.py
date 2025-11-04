@@ -20,7 +20,7 @@ import os
 import json
 import pytest
 
-from pal_arch_tools import get_skills, get_tasks, get_missions, get_percepts
+from pal_arch_tools import get_skills, get_tasks, get_missions, get_percepts, get_components
 
 
 def create_manifest(temp_dir, content):
@@ -46,6 +46,10 @@ def create_manifest(temp_dir, content):
         f.write(f'<{key}>\n')
         f.write(json.dumps(values))
         f.write(f'\n</{key}>\n')
+
+        id = values['id']
+        f.write(
+            f'<implements type="{key}" package="test_pkg" id="{id}"/>')
 
     f.write(
         '</export>\n</package>')
@@ -94,6 +98,7 @@ def test_single_skill():
         assert skill.description == 'nice desc'
         assert skill.datatype == 'data1'
         assert skill.interface == 'action'
+        assert skill.implemented_by == ['test_pkg']
 
 
 def test_multi_skills():
@@ -238,6 +243,36 @@ def test_multi_components():
     assert percepts[0].type == 'event'
 
 
+def test_get_components():
+
+    # write a well-formed XML file with a <skill> tag and valid JSON content
+    # with tempfile.TemporaryDirectory() as temp_dir:
+    temp_dir = "/tmp/test_components"
+    create_manifest(temp_dir,
+                    [{"skill":
+                        {"id": "skill1",
+                         "description": "nice desc",
+                         "datatype": "data1",
+                         "interface": "action"}
+                      },
+                     {"percept":
+                        {"id": "percept1",
+                         "description": "nice desc",
+                         "datatype": "data2",
+                         "type": "event",
+                         "interface": "topic"}
+                      }]
+                    )
+
+    components = get_components()
+
+    assert len(components) == 2
+    ids = {comp.id for comp in components}
+    assert ids == {'skill1', 'percept1'}
+    component_types = {comp.component_type for comp in components}
+    assert component_types == {'skill', 'percept'}
+
+
 if __name__ == '__main__':
 
     test_single_skill()
@@ -247,5 +282,7 @@ if __name__ == '__main__':
     test_domains()
     print("------------------------")
     test_multi_components()
+    print("------------------------")
+    test_get_components()
     print("------------------------")
     print('All tests passed')
