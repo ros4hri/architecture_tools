@@ -175,6 +175,7 @@ def test_valid_file():
             '<skill>{"id": "skill1", '
             '"description": "nice desc", '
             '"datatype": "data1", '
+            '"default_interface_path": "/this/is/a/path", '
             '"interface": "action"}</skill>\n  '
             '</export>\n</package>')
         f.close()
