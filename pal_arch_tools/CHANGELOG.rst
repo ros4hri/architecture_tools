@@ -7,6 +7,9 @@ Changelog for package pal_arch_tools
 * ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
 * Contributors: Séverin Lemaignan
 
+Forthcoming
+-----------
+
 1.5.0 (2025-11-04)
 ------------------
 * [pal_arch_tools] add README
