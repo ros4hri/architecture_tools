@@ -24,8 +24,8 @@ class ComponentType(Enum):
     SKILL = "skill"
     TASK = "task"
     MISSION = "mission"
-
-# subclaqss UserDict to create a 'dot notation' dictionary
+    APP = "app"
+    PERCEPT = "percept"
 
 
 class Component(UserDict):
@@ -61,8 +61,8 @@ def get_manifests(pkg_name):
     root = tree.getroot()
     export = root.find('export')
     if export is not None:
-        for type in ["skill", "task", "mission", "app"]:
-            components = export.findall(type)
+        for type in ComponentType:
+            components = export.findall(type.value)
             for res in components:
                 content_type = res.attrib.get('content-type', 'json')
                 content = res.text
@@ -73,14 +73,14 @@ def get_manifests(pkg_name):
                 if content_type == 'json':
                     try:
                         manifest = json.loads(content)
-                        manifests.append((type, manifest))
+                        manifests.append((type.value, manifest))
                     except json.decoder.JSONDecodeError as jde:
                         print(f"Error while reading the manifest of {type} {pkg_name} "
                               f"(from {package_xml}): {jde}. Skipping.")
                         continue
                 elif content_type == 'yaml':
                     manifest = yaml.safe_load(content)
-                    manifests.append((type, manifest))
+                    manifests.append((type.value, manifest))
 
     return manifests
 
@@ -132,6 +132,16 @@ def get_tasks():
 def get_missions():
     """Return the list of missions installed in the system."""
     return get_components(ComponentType.MISSION)
+
+
+def get_apps():
+    """Return the list of apps installed in the system."""
+    return get_components(ComponentType.APP)
+
+
+def get_percepts():
+    """Return the list of percepts installed in the system."""
+    return get_components(ComponentType.PERCEPT)
 
 
 if __name__ == "__main__":

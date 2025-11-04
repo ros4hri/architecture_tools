@@ -20,7 +20,7 @@ import os
 import json
 import pytest
 
-from pal_arch_tools import get_skills, get_tasks, get_missions
+from pal_arch_tools import get_skills, get_tasks, get_missions, get_percepts
 
 
 def create_manifest(temp_dir, content):
@@ -100,7 +100,7 @@ def test_multi_skills():
 
     # write a well-formed XML file with a <skill> tag and valid JSON content
     # with tempfile.TemporaryDirectory() as temp_dir:
-    temp_dir = "/tmp/test_skills"
+    temp_dir = "/tmp/test_components"
     create_manifest(temp_dir,
                     [{"skill":
                         {"id": "skill1",
@@ -170,7 +170,7 @@ def test_multi_components():
 
     # write a well-formed XML file with a <skill> tag and valid JSON content
     # with tempfile.TemporaryDirectory() as temp_dir:
-    temp_dir = "/tmp/test_skills"
+    temp_dir = "/tmp/test_components"
     create_manifest(temp_dir,
                     [{"skill":
                         {"id": "skill1",
@@ -195,6 +195,13 @@ def test_multi_components():
                          "description": "nice desc",
                          "datatype": "data2",
                          "interface": "action"}
+                      },
+                     {"percept":
+                        {"id": "percept1",
+                         "description": "nice desc",
+                         "datatype": "data2",
+                         "type": "event",
+                         "interface": "topic"}
                       }]
                     )
 
@@ -205,7 +212,8 @@ def test_multi_components():
 
     assert {skills[0].id, skills[1].id} == {'skill1', 'skill2'}
     assert {skills[0].datatype, skills[1].datatype} == {'data1', 'data2'}
-    assert {skills[0].interface, skills[1].interface} == {'topic', 'action'}
+    assert {skills[0].interface, skills[1].interface} == {
+        'topic', 'action'}
 
     tasks = get_tasks()
     print(f"Tasks found: {tasks}")
@@ -221,9 +229,23 @@ def test_multi_components():
     assert missions[0].datatype == 'data2'
     assert missions[0].interface == 'action'
 
+    percepts = get_percepts()
+    print(f"Percepts found: {percepts}")
+    assert len(percepts) == 1
+    assert percepts[0].id == 'percept1'
+    assert percepts[0].datatype == 'data2'
+    assert percepts[0].interface == 'topic'
+    assert percepts[0].type == 'event'
+
 
 if __name__ == '__main__':
+
     test_single_skill()
+    print("------------------------")
     test_multi_skills()
+    print("------------------------")
+    test_domains()
+    print("------------------------")
     test_multi_components()
+    print("------------------------")
     print('All tests passed')
