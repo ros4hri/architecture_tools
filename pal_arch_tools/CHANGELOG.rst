@@ -7,6 +7,16 @@ Changelog for package pal_arch_tools
 * ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
 * Contributors: Séverin Lemaignan
 
+Forthcoming
+-----------
+* [pal_arch_tools] add README
+* [pal_arch_tools] add tests for 'implemented_by' and 'get_components'
+* [pal_arch_tools] also retrieve which package implements which component
+* [pal_arch_tools] add support for percepts
+* add test for functional_domains and primary_domain
+* test/test\_{skills -> components}.py
+* Contributors: Séverin Lemaignan
+
 1.4.0 (2025-11-03)
 ------------------
 * 1.3.0

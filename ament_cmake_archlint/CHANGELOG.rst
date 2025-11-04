@@ -5,6 +5,9 @@ Changelog for package ament_cmake_archlint
 1.3.0 (2025-09-10)
 ------------------
 
+Forthcoming
+-----------
+
 1.4.0 (2025-11-03)
 ------------------
 * 1.3.0
