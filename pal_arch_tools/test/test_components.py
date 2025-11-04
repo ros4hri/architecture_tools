@@ -126,6 +126,46 @@ def test_multi_skills():
     assert {skills[0].interface, skills[1].interface} == {'topic', 'action'}
 
 
+def test_domains():
+
+    # write a well-formed XML file with a <skill> tag and valid JSON content
+    # with tempfile.TemporaryDirectory() as temp_dir:
+    temp_dir = "/tmp/test_components"
+    create_manifest(temp_dir,
+                    [{"skill":
+                        {"id": "skill1",
+                         "description": "nice desc",
+                         "datatype": "data1",
+                         "interface": "action",
+                         "functional_domains": ["navigation", "manipulation"],
+                         "primary_domain": "manipulation"}
+                      },
+                     {"skill":
+                        {"id": "skill2",
+                         "description": "nice desc",
+                         "datatype": "data2",
+                         "interface": "topic",
+                         "functional_domains": ["perception", "interaction"], }
+                      },
+                     {"skill":
+                        {"id": "skill3",
+                         "description": "nice desc",
+                         "datatype": "data2",
+                         "interface": "topic", }
+                      }]
+                    )
+
+    skills = get_skills()
+
+    assert len(skills) == 3
+    assert skills[0].functional_domains == ['navigation', 'manipulation']
+    assert skills[0].primary_domain == 'manipulation'
+    assert skills[1].functional_domains == ['perception', 'interaction']
+    assert skills[1].primary_domain == 'perception'
+    assert skills[2].functional_domains == ['other']
+    assert skills[2].primary_domain == 'other'
+
+
 def test_multi_components():
 
     # write a well-formed XML file with a <skill> tag and valid JSON content

@@ -111,7 +111,9 @@ def get_components(type: ComponentType | None = None):
                 manifest["from_package"] = pkg
                 manifest["component_type"] = c_type
                 if "primary_domain" not in manifest:
-                    manifest["primary_domain"] = "other"
+                    if "functional_domains" not in manifest:
+                        manifest["functional_domains"] = ["other"]
+                    manifest["primary_domain"] = manifest["functional_domains"][0]
                 components.append(Component(**manifest))
 
     return components
