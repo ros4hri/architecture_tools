@@ -7,8 +7,8 @@ Changelog for package ament_archlint
 * ament_auto_package now requires USE_SCOPED_HEADER_INSTALL_DIR
 * Contributors: Séverin Lemaignan
 
-Forthcoming
------------
+1.5.0 (2025-11-04)
+------------------
 
 1.4.0 (2025-11-03)
 ------------------
