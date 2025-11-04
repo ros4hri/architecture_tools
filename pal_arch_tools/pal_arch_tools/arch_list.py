@@ -42,7 +42,7 @@ class Component(UserDict):
         return self.__getitem__(item)
 
 
-def get_manifests(pkg_name):
+def get_manifests(pkg_name) -> tuple[list[tuple[str, dict]], list[tuple[str, str, str]]]:
     """
     Return the manifest of a package, if it exports a skill, task or mission.
 
@@ -50,12 +50,13 @@ def get_manifests(pkg_name):
     :returns: a list of tuples (type of component, manifest dictionary)
     """
     manifests = []
+    implements = []
 
     path = aip.get_package_share_path(pkg_name)
 
     package_xml = path / 'package.xml'
     if not package_xml.exists():
-        return [(None, None)]
+        return ([], [])
 
     tree = ET.parse(package_xml)
     root = tree.getroot()
@@ -79,10 +80,25 @@ def get_manifests(pkg_name):
                               f"(from {package_xml}): {jde}. Skipping.")
                         continue
                 elif content_type == 'yaml':
-                    manifest = yaml.safe_load(content)
+                    try:
+                        manifest = yaml.safe_load(content)
+                    except yaml.YAMLError as ye:
+                        print(f"Error while reading the manifest of {type} {pkg_name} "
+                              f"(from {package_xml}): {ye}. Skipping.")
+                        continue
                     manifests.append((type.value, manifest))
+        implements_tags = export.findall('implements')
+        for imp in implements_tags:
+            imp_type = imp.attrib.get('type')
+            if imp_type not in [ct.value for ct in ComponentType]:
+                print(f"Warning: unknown component type '{imp_type}' in "
+                      f"implements tag of package {pkg_name}. Skipping.")
+                continue
+            imp_pkg = imp.attrib.get('package', pkg_name)
+            imp_id = imp.attrib.get('id')
+            implements.append((imp_type, imp_pkg, imp_id))
 
-    return manifests
+    return manifests, implements
 
 
 def get_components(type: ComponentType | None = None):
@@ -100,8 +116,11 @@ def get_components(type: ComponentType | None = None):
     :param type: the type of component to look for. If None, return all components.
     """
     components = []
+    implementations = {}
+
     for pkg, _ in aip.get_resources("packages").items():
-        for c_type, manifest in get_manifests(pkg):
+        manifests, implements = get_manifests(pkg)
+        for c_type, manifest in manifests:
             if manifest and (type is None or c_type == type.value):
                 if "id" not in manifest:
                     print(
@@ -115,6 +134,18 @@ def get_components(type: ComponentType | None = None):
                         manifest["functional_domains"] = ["other"]
                     manifest["primary_domain"] = manifest["functional_domains"][0]
                 components.append(Component(**manifest))
+
+        for component in implements:
+            implementations.setdefault(component, []).append(pkg)
+
+    # iterate over all the component implementations found
+    # and add the 'implemented_by' field to the manifest
+    for (c_type, c_pkg, c_id), impl_pkgs in implementations.items():
+        for component in components:
+            if (component.component_type == c_type and
+                    component.id == c_id and
+                    component.from_package == c_pkg):
+                component['implemented_by'] = impl_pkgs
 
     return components
 
