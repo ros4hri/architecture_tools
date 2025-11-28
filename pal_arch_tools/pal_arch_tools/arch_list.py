@@ -12,12 +12,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import ament_index_python as aip
-import xml.etree.ElementTree as ET
-import json
-import yaml
-from enum import Enum
 from collections import UserDict
+from enum import Enum
+import yaml
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+USE_AMENT_INDEX = False
+try:
+    import ament_index_python as aip
+    USE_AMENT_INDEX = True
+except ImportError:
+    print("Warning: ament_index_python not found, cannot automatically list "
+          "installed components. I will instead search for packages in the "
+          "current directory only.")
 
 
 class ComponentType(Enum):
@@ -52,7 +61,10 @@ def get_manifests(pkg_name) -> tuple[list[tuple[str, dict]], list[tuple[str, str
     manifests = []
     implements = []
 
-    path = aip.get_package_share_path(pkg_name)
+    if USE_AMENT_INDEX:
+        path = aip.get_package_share_path(pkg_name)
+    else:
+        path = Path.cwd() / pkg_name
 
     package_xml = path / 'package.xml'
     if not package_xml.exists():
@@ -118,7 +130,14 @@ def get_components(type: ComponentType | None = None):
     components = []
     implementations = {}
 
-    for pkg, _ in aip.get_resources("packages").items():
+    if USE_AMENT_INDEX:
+        pkg_list = aip.get_resources("packages").items()
+    else:
+        # Fallback: look for packages in the current directory only
+        pkg_list = [(p.name, str(p))
+                    for p in Path.cwd().iterdir() if (p / 'package.xml').exists()]
+
+    for pkg, _ in pkg_list:
         manifests, implements = get_manifests(pkg)
         for c_type, manifest in manifests:
             if manifest and (type is None or c_type == type.value):
@@ -178,8 +197,8 @@ def get_percepts():
 if __name__ == "__main__":
 
     print("Components installed in the system:")
-    for id, component in get_components().items():
-        pkg, c_type, manifest = component
-        print(
-            f"- {c_type} <{id}> ({manifest['interface']}: "
-            f"{manifest['default_interface_path']}), implemented by package {pkg}")
+    for c in get_components():
+        print("\n")
+        print(f"- {c.component_type} '{c.id}' (from package '{c.from_package}'):")
+        for k, v in c.items():
+            print(f"  {k}: {v}")
